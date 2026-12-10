@@ -1,0 +1,8 @@
+<script language="VBScript" runat="Server">
+Sub Application_OnStart
+End Sub
+
+Sub Session_OnStart
+  Session.Timeout = 30
+End Sub
+</script>

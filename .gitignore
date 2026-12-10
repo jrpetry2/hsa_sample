@@ -1,0 +1,5 @@
+App_Data/hsa.xml
+App_Data/*.tmp
+.vs/
+*.suo
+*.user

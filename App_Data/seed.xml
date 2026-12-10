@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hsa version="1">
+  <members>
+    <member id="m1">
+      <username>maria.santos</username>
+      <password>demo</password>
+      <name>Maria Santos</name>
+      <coverage>self</coverage>
+      <birthYear>1988</birthYear>
+      <planName>Acme Bronze HDHP</planName>
+      <custodian>Sample Custodian</custodian>
+      <ssn>999-12-3456</ssn>
+      <dateOfBirth>1988-04-19</dateOfBirth>
+      <diagnosis>Seasonal allergic rhinitis</diagnosis>
+    </member>
+    <member id="m2">
+      <username>james.okonkwo</username>
+      <password>demo</password>
+      <name>James Okonkwo</name>
+      <coverage>family</coverage>
+      <birthYear>1970</birthYear>
+      <planName>Acme Family HDHP</planName>
+      <custodian>Sample Custodian</custodian>
+      <ssn>999-65-4321</ssn>
+      <dateOfBirth>1970-09-02</dateOfBirth>
+      <diagnosis>Hyperlipidemia</diagnosis>
+    </member>
+  </members>
+  <accounts>
+    <account id="a1" memberId="m1">
+      <opened>2024-03-01</opened>
+    </account>
+    <account id="a2" memberId="m2">
+      <opened>2023-11-12</opened>
+    </account>
+  </accounts>
+  <transactions>
+    <txn id="t1" accountId="a1">
+      <kind>contribution</kind>
+      <date>2025-01-15</date>
+      <amount>150.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>January payroll deduction</note>
+    </txn>
+    <txn id="t2" accountId="a1">
+      <kind>contribution</kind>
+      <date>2025-02-15</date>
+      <amount>150.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>February payroll deduction</note>
+    </txn>
+    <txn id="t3" accountId="a1">
+      <kind>contribution</kind>
+      <date>2025-03-15</date>
+      <amount>150.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>March payroll deduction</note>
+    </txn>
+    <txn id="t4" accountId="a1">
+      <kind>contribution</kind>
+      <date>2025-04-15</date>
+      <amount>100.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employer</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>Employer seed deposit</note>
+    </txn>
+    <txn id="t5" accountId="a1">
+      <kind>distribution</kind>
+      <date>2025-06-02</date>
+      <amount>80.00</amount>
+      <taxYear>2025</taxYear>
+      <source></source>
+      <reason>medical</reason>
+      <category>dental</category>
+      <qualified>yes</qualified>
+      <provider>Lake Dental</provider>
+      <note>Cleaning and exam</note>
+    </txn>
+    <txn id="t6" accountId="a1">
+      <kind>contribution</kind>
+      <date>2026-01-15</date>
+      <amount>200.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>January payroll deduction</note>
+    </txn>
+    <txn id="t7" accountId="a1">
+      <kind>contribution</kind>
+      <date>2026-01-31</date>
+      <amount>125.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employer</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>January employer contribution</note>
+    </txn>
+    <txn id="t8" accountId="a1">
+      <kind>distribution</kind>
+      <date>2026-02-03</date>
+      <amount>42.18</amount>
+      <taxYear>2026</taxYear>
+      <source></source>
+      <reason>medical</reason>
+      <category>prescription</category>
+      <qualified>yes</qualified>
+      <provider>Harbor Pharmacy</provider>
+      <note>Prescription copay</note>
+    </txn>
+    <txn id="t9" accountId="a1">
+      <kind>contribution</kind>
+      <date>2026-02-15</date>
+      <amount>200.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>February payroll deduction</note>
+    </txn>
+    <txn id="t10" accountId="a1">
+      <kind>contribution</kind>
+      <date>2026-02-28</date>
+      <amount>125.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employer</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>February employer contribution</note>
+    </txn>
+    <txn id="t11" accountId="a1">
+      <kind>distribution</kind>
+      <date>2026-03-01</date>
+      <amount>185.00</amount>
+      <taxYear>2026</taxYear>
+      <source></source>
+      <reason>medical</reason>
+      <category>dental</category>
+      <qualified>yes</qualified>
+      <provider>Lake Dental</provider>
+      <note>Filling</note>
+    </txn>
+    <txn id="t12" accountId="a1">
+      <kind>contribution</kind>
+      <date>2026-03-15</date>
+      <amount>200.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>March payroll deduction</note>
+    </txn>
+    <txn id="t13" accountId="a2">
+      <kind>contribution</kind>
+      <date>2025-01-20</date>
+      <amount>300.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>January payroll deduction</note>
+    </txn>
+    <txn id="t14" accountId="a2">
+      <kind>contribution</kind>
+      <date>2025-02-01</date>
+      <amount>200.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employer</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>First-quarter employer contribution</note>
+    </txn>
+    <txn id="t15" accountId="a2">
+      <kind>contribution</kind>
+      <date>2025-03-20</date>
+      <amount>300.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>March payroll deduction</note>
+    </txn>
+    <txn id="t16" accountId="a2">
+      <kind>contribution</kind>
+      <date>2025-05-20</date>
+      <amount>300.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>May payroll deduction</note>
+    </txn>
+    <txn id="t17" accountId="a2">
+      <kind>contribution</kind>
+      <date>2025-07-20</date>
+      <amount>300.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>July payroll deduction</note>
+    </txn>
+    <txn id="t18" accountId="a2">
+      <kind>contribution</kind>
+      <date>2025-08-01</date>
+      <amount>200.00</amount>
+      <taxYear>2025</taxYear>
+      <source>employer</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>Third-quarter employer contribution</note>
+    </txn>
+    <txn id="t19" accountId="a2">
+      <kind>distribution</kind>
+      <date>2025-09-14</date>
+      <amount>220.00</amount>
+      <taxYear>2025</taxYear>
+      <source></source>
+      <reason>medical</reason>
+      <category>vision</category>
+      <qualified>yes</qualified>
+      <provider>Clearview Optical</provider>
+      <note>Glasses</note>
+    </txn>
+    <txn id="t20" accountId="a2">
+      <kind>contribution</kind>
+      <date>2026-01-20</date>
+      <amount>400.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>January payroll deduction</note>
+    </txn>
+    <txn id="t21" accountId="a2">
+      <kind>contribution</kind>
+      <date>2026-01-31</date>
+      <amount>250.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employer</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>January employer contribution</note>
+    </txn>
+    <txn id="t22" accountId="a2">
+      <kind>contribution</kind>
+      <date>2026-02-20</date>
+      <amount>400.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>February payroll deduction</note>
+    </txn>
+    <txn id="t23" accountId="a2">
+      <kind>contribution</kind>
+      <date>2026-03-20</date>
+      <amount>400.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employee</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>March payroll deduction</note>
+    </txn>
+    <txn id="t24" accountId="a2">
+      <kind>contribution</kind>
+      <date>2026-03-31</date>
+      <amount>250.00</amount>
+      <taxYear>2026</taxYear>
+      <source>employer</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>March employer contribution</note>
+    </txn>
+    <txn id="t25" accountId="a2">
+      <kind>contribution</kind>
+      <date>2026-04-02</date>
+      <amount>1000.00</amount>
+      <taxYear>2026</taxYear>
+      <source>rollover</source>
+      <reason></reason>
+      <category></category>
+      <qualified></qualified>
+      <provider></provider>
+      <note>Trustee-to-trustee rollover from a previous HSA. Not counted toward the annual limit.</note>
+    </txn>
+    <txn id="t26" accountId="a2">
+      <kind>distribution</kind>
+      <date>2026-04-18</date>
+      <amount>95.00</amount>
+      <taxYear>2026</taxYear>
+      <source></source>
+      <reason>medical</reason>
+      <category>prescription</category>
+      <qualified>yes</qualified>
+      <provider>Midtown Pharmacy</provider>
+      <note>Prescription</note>
+    </txn>
+  </transactions>
+  <claims>
+    <claim id="c1" memberId="m1">
+      <provider>Harbor Pharmacy</provider>
+      <diagnosis>Acute sinusitis</diagnosis>
+      <ssn>999-12-3456</ssn>
+      <amount>42.18</amount>
+      <note>Prescription copay</note>
+    </claim>
+    <claim id="c2" memberId="m2">
+      <provider>Clearview Optical</provider>
+      <diagnosis>Myopia</diagnosis>
+      <ssn>999-65-4321</ssn>
+      <amount>220.00</amount>
+      <note>Glasses</note>
+    </claim>
+  </claims>
+</hsa>
