@@ -1,5 +1,7 @@
 App_Data/hsa.xml
 App_Data/*.tmp
+App_Data/phi-access.log
+node_modules/
 .vs/
 *.suo
 *.user

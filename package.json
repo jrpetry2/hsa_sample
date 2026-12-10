@@ -1,0 +1,7 @@
+{
+  "name": "hsa-sample",
+  "private": true,
+  "dependencies": {
+    "dompurify": "3.5.1"
+  }
+}
