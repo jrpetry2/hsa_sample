@@ -39,6 +39,12 @@ Function SafeId(value)
   SafeId = re.Test("" & value)
 End Function
 
+Function IsBoundedId(value)
+  Dim text
+  text = "" & value
+  IsBoundedId = (Len(text) > 0 And Len(text) <= 20 And SafeId(text))
+End Function
+
 Function CleanText(value, maxLen)
   Dim i, ch, code, out
   out = ""
