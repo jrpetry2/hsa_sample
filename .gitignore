@@ -3,3 +3,7 @@ App_Data/*.tmp
 .vs/
 *.suo
 *.user
+
+bin/
+obj/
+TestResults/
