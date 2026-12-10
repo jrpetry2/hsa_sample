@@ -1,0 +1,34 @@
+---
+description: OWASP and HIPAA scan rules for hsa_sample cloud automations
+alwaysApply: true
+metadata:
+  environments: cloud
+---
+
+# OWASP AppSec scan
+
+Apply this scan only. A suggested fix is text unless the automation prompt says to open a pull request.
+
+## Scope
+
+Review C#, Razor, Classic ASP (`.asp`, `.inc`), T-SQL (`.sql`), Angular (`.ts`, `.html`), `web.config`, `appsettings*.json`, and NuGet/npm manifests for exploitable issues and vulnerable packages.
+
+## Checks
+
+- **SQL injection (CWE-89):** Flag SQL built with string concatenation. Require parameters (`ADODB.Command`, `sp_executesql`, or parameterized .NET / EF Core).
+- **IDOR (CWE-639):** Flag member, account, or claim reads keyed only by a route or query value with no session or JWT ownership check. Unauthorized lookups return 404, not 403.
+- **XSS (CWE-79):** Flag unencoded `Response.Write`, raw Razor HTML, and Angular `DomSanitizer.bypassSecurityTrust*`. Require encoding or a strict allowlist.
+- **Secrets and PHI (CWE-798):** Flag hardcoded secrets, PHI in `localStorage` or `sessionStorage`, missing read-audit logs, and stack traces that expose sensitive data.
+- **Hardening:** Flag `debug="true"`, `customErrors="Off"`, cookies missing `HttpOnly`, `Secure`, or `SameSite`, and missing `HSTS`, `CSP`, `X-Frame-Options`, or `X-Content-Type-Options: nosniff`.
+
+## Before reporting
+
+Trace untrusted input to the sink. Drop findings that validation or parameterization already blocks. Map each confirmed issue to a CWE and an OWASP Top 10 category. Tag `[MANUAL LEAD REVIEW REQUIRED]` for authorization or IDOR logic, Classic ASP and .NET session boundaries, VBScript or T-SQL coercion, or schema changes. Otherwise tag `[AUTO-FIXABLE]`.
+
+Redact secrets, tokens, connection strings, and PHI in every comment, pull request, and Slack message.
+
+## Finding format
+
+`[Critical/High/Medium]` | `CWE-XXX` | OWASP category | `[AUTO-FIXABLE]` or `[MANUAL LEAD REVIEW REQUIRED]`
+
+Include the file and line or package version, one sentence on the exploit path, and a minimal fix that keeps method signatures and business logic.
