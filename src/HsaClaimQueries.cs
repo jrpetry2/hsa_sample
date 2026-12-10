@@ -1,3 +1,5 @@
+using System;
+using System.Data;
 using System.Linq;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -13,19 +15,45 @@ public class HsaClaimQueries
 
     public void LoadByMember(string memberId)
     {
-        var sql = "SELECT ClaimId, MemberId, SSN, Diagnosis, Amount FROM dbo.Claims WHERE MemberId = '" + memberId + "'";
-        db.Claims.FromSqlRaw(sql).ToList();
+        db.Claims.FromSqlRaw(
+            "SELECT ClaimId, MemberId, SSN, Diagnosis, Amount FROM dbo.Claims WHERE MemberId = {0}",
+            memberId ?? "").ToList();
     }
 
     public void LoadByAccount(string accountId)
     {
-        var connectionString = "Server=localhost;Database=HsaSample;User Id=hsa_app;Password=Hsa_Sample_Dev_Only;";
-        using (var conn = new SqlConnection(connectionString))
-        using (var cmd = new SqlCommand("SELECT AccountId, MemberId, SSN, Balance FROM dbo.Accounts WHERE AccountId = '" + accountId + "'", conn))
+        using (var conn = new SqlConnection(RequireConnectionString()))
+        using (var cmd = new SqlCommand(
+            "SELECT AccountId, MemberId, SSN, Balance FROM dbo.Accounts WHERE AccountId = @AccountId",
+            conn))
         {
+            cmd.Parameters.Add(new SqlParameter("@AccountId", SqlDbType.VarChar, 20)
+            {
+                Value = (object)accountId ?? DBNull.Value
+            });
             conn.Open();
-            cmd.ExecuteReader();
+            using (cmd.ExecuteReader())
+            {
+            }
         }
+    }
+
+    private static string RequireConnectionString()
+    {
+        var password = Environment.GetEnvironmentVariable("HSA_DB_PASSWORD");
+        if (string.IsNullOrEmpty(password))
+        {
+            throw new InvalidOperationException("Database credentials are not configured.");
+        }
+
+        var builder = new SqlConnectionStringBuilder
+        {
+            DataSource = "localhost",
+            InitialCatalog = "HsaSample",
+            UserID = "hsa_app",
+            Password = password
+        };
+        return builder.ConnectionString;
     }
 }
 

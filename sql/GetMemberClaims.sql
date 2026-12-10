@@ -3,13 +3,10 @@ CREATE PROCEDURE dbo.GetMemberClaims
   @Note varchar(200)
 AS
 BEGIN
-  DECLARE @sql nvarchar(max);
-
-  SET @sql = N'SELECT ClaimId, MemberId, SSN, Diagnosis, Provider, Amount, Note ' +
-             N'FROM dbo.Claims WHERE MemberId = ''' + @MemberId +
-             N''' AND Note LIKE ''%' + @Note + N'%''';
-
-  EXEC(@sql);
+  SELECT ClaimId, MemberId, SSN, Diagnosis, Provider, Amount, Note
+  FROM dbo.Claims
+  WHERE MemberId = @MemberId
+    AND Note LIKE '%' + COALESCE(@Note, '') + '%';
 END
 GO
 
@@ -17,8 +14,8 @@ CREATE PROCEDURE dbo.GetAccount
   @AccountId varchar(20)
 AS
 BEGIN
-  DECLARE @sql nvarchar(400);
-  SET @sql = N'SELECT AccountId, MemberId, SSN, Balance FROM dbo.Accounts WHERE AccountId = ''' + @AccountId + N'''';
-  EXEC(@sql);
+  SELECT AccountId, MemberId, SSN, Balance
+  FROM dbo.Accounts
+  WHERE AccountId = @AccountId;
 END
 GO
