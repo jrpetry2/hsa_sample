@@ -17,6 +17,12 @@ public class HsaClaimQueries
         db.Claims.FromSqlRaw(sql).ToList();
     }
 
+    public void LoadBySSN(string ssn)
+    {
+        var sql = "SELECT ClaimId, MemberId, SSN, Diagnosis, Amount FROM dbo.Claims WHERE SSN = '" + ssn + "'";
+        db.Claims.FromSqlRaw(sql).ToList();
+    }
+
     public void LoadByAccount(string accountId)
     {
         var connectionString = "Server=localhost;Database=HsaSample;User Id=hsa_app;Password=Hsa_Sample_Dev_Only;";
