@@ -7,7 +7,7 @@
 <%
 Dim setupError, ctxError
 Dim memberId, accountId, claimId, note, q
-Dim memberSql, accountSql, claimSql, searchSql, errDump
+Dim sessionMemberId, lookupDenied, queryFailed
 Dim conn, rs
 Dim foundMember, foundAccount, foundClaim, accountHolder
 
@@ -33,57 +33,113 @@ accountId = Trim("" & Request("accountId"))
 claimId = Trim("" & Request("claimId"))
 note = "" & Request("note")
 q = "" & Request("q")
-
-If memberId <> "" Then
-  Response.Cookies("HsaMemberId") = memberId
-  Response.Cookies("HsaMemberId").Path = "/"
-End If
-If claimId <> "" Then
-  Response.Cookies("HsaClaimId") = claimId
-  Response.Cookies("HsaClaimId").Path = "/"
-End If
-
-memberSql = ""
-accountSql = ""
-claimSql = ""
-searchSql = ""
-If memberId <> "" Then memberSql = MemberLookupSql(memberId)
-If accountId <> "" Then accountSql = AccountLookupSql(accountId)
-If claimId <> "" Then claimSql = ClaimLookupSql(claimId, note)
-If q <> "" Then searchSql = "SELECT MemberId, SSN, Name, Diagnosis FROM dbo.Members WHERE Name LIKE '%" & q & "%'"
-
-errDump = ""
-If memberSql <> "" Or accountSql <> "" Or claimSql <> "" Or searchSql <> "" Then
-  On Error Resume Next
-  Set conn = OpenHsaConnection()
-  If Err.Number = 0 And memberSql <> "" Then Set rs = RunLookup(conn, memberSql)
-  If Err.Number = 0 And accountSql <> "" Then Set rs = RunLookup(conn, accountSql)
-  If Err.Number = 0 And claimSql <> "" Then Set rs = RunLookup(conn, claimSql)
-  If Err.Number = 0 And searchSql <> "" Then Set rs = RunLookup(conn, searchSql)
-  If Err.Number <> 0 Then
-    errDump = "Number " & CStr(Err.Number) & vbCrLf & Err.Source & vbCrLf & Err.Description
-    If memberSql <> "" Then errDump = errDump & vbCrLf & memberSql
-    If accountSql <> "" Then errDump = errDump & vbCrLf & accountSql
-    If claimSql <> "" Then errDump = errDump & vbCrLf & claimSql
-    If searchSql <> "" Then errDump = errDump & vbCrLf & searchSql
-    Err.Clear
-  End If
-  On Error GoTo 0
-End If
+sessionMemberId = "" & Session("memberId")
+lookupDenied = False
 
 Set foundMember = Nothing
 Set foundAccount = Nothing
 Set foundClaim = Nothing
 Set accountHolder = Nothing
-If memberId <> "" Then Set foundMember = MemberNode(gDoc, memberId)
-If accountId <> "" And SafeId(accountId) Then
-  Set foundAccount = gDoc.selectSingleNode("/hsa/accounts/account[@id='" & accountId & "']")
+
+If memberId <> "" Then
+  If memberId <> sessionMemberId Or Not SafeId(memberId) Then
+    lookupDenied = True
+  Else
+    Set foundMember = MemberNode(gDoc, memberId)
+    If foundMember Is Nothing Then lookupDenied = True
+  End If
 End If
-If claimId <> "" And SafeId(claimId) Then
-  Set foundClaim = gDoc.selectSingleNode("/hsa/claims/claim[@id='" & claimId & "']")
+
+If accountId <> "" Then
+  If Not SafeId(accountId) Then
+    lookupDenied = True
+  Else
+    Set foundAccount = gDoc.selectSingleNode("/hsa/accounts/account[@id='" & accountId & "']")
+    If foundAccount Is Nothing Then
+      lookupDenied = True
+    ElseIf ("" & foundAccount.getAttribute("memberId")) <> sessionMemberId Then
+      lookupDenied = True
+      Set foundAccount = Nothing
+    End If
+  End If
 End If
+
+If claimId <> "" Then
+  If Not SafeId(claimId) Then
+    lookupDenied = True
+  Else
+    Set foundClaim = gDoc.selectSingleNode("/hsa/claims/claim[@id='" & claimId & "']")
+    If foundClaim Is Nothing Then
+      lookupDenied = True
+    ElseIf ("" & foundClaim.getAttribute("memberId")) <> sessionMemberId Then
+      lookupDenied = True
+      Set foundClaim = Nothing
+    End If
+  End If
+End If
+
+If lookupDenied Then
+  Set foundMember = Nothing
+  Set foundAccount = Nothing
+  Set foundClaim = Nothing
+  If memberId <> "" Then Call AuditPhiRead(sessionMemberId, "member", memberId, "deny")
+  If accountId <> "" Then Call AuditPhiRead(sessionMemberId, "account", accountId, "deny")
+  If claimId <> "" Then Call AuditPhiRead(sessionMemberId, "claim", claimId, "deny")
+  If q <> "" Then Call AuditPhiRead(sessionMemberId, "search", "-", "deny")
+  Response.Status = "404 Not Found"
+  Call RenderStart("Records", "records")
+%>
+<p>That record was not found.</p>
+<%
+  Call RenderEnd()
+  Response.End
+End If
+
 If Not foundAccount Is Nothing Then
   Set accountHolder = MemberNode(gDoc, "" & foundAccount.getAttribute("memberId"))
+End If
+
+queryFailed = False
+If memberId <> "" Or accountId <> "" Or claimId <> "" Or q <> "" Then
+  On Error Resume Next
+  Set conn = OpenHsaConnection()
+  If Err.Number <> 0 Or conn Is Nothing Then
+    queryFailed = True
+    Err.Clear
+  End If
+  If Not queryFailed And memberId <> "" Then
+    Set rs = RunLookup(conn, MemberLookupSql(memberId), Array(sessionMemberId))
+    If Err.Number <> 0 Then
+      queryFailed = True
+      Err.Clear
+    End If
+  End If
+  If Not queryFailed And accountId <> "" Then
+    Set rs = RunLookup(conn, AccountLookupSql(accountId), Array(accountId, sessionMemberId))
+    If Err.Number <> 0 Then
+      queryFailed = True
+      Err.Clear
+    End If
+  End If
+  If Not queryFailed And claimId <> "" Then
+    Set rs = RunLookup(conn, ClaimLookupSql(claimId, note), Array(claimId, sessionMemberId, LikeContains(note)))
+    If Err.Number <> 0 Then
+      queryFailed = True
+      Err.Clear
+    End If
+  End If
+  If Not queryFailed And q <> "" Then
+    Set rs = RunLookup(conn, MemberSearchSql(q), Array(sessionMemberId, LikeContains(q)))
+    If Err.Number <> 0 Then
+      queryFailed = True
+      Err.Clear
+    End If
+  End If
+  On Error GoTo 0
+  If memberId <> "" Then Call AuditPhiRead(sessionMemberId, "member", memberId, "allow")
+  If accountId <> "" Then Call AuditPhiRead(sessionMemberId, "account", accountId, "allow")
+  If claimId <> "" Then Call AuditPhiRead(sessionMemberId, "claim", claimId, "allow")
+  If q <> "" Then Call AuditPhiRead(sessionMemberId, "search", "-", "allow")
 End If
 
 Call RenderStart("Records", "records")
@@ -91,89 +147,75 @@ Call RenderStart("Records", "records")
 <section class="stack">
   <div>
     <h1>Member, account, and claim records</h1>
-    <p class="fine">Look up a record by its id. Sample ids: members m1 and m2, accounts a1 and a2, claims c1 and c2.</p>
+    <p class="fine">Look up one of your records by its id.</p>
   </div>
   <form class="card" method="get" action="records.asp">
     <div class="row">
       <label>Member id
-        <input type="text" name="memberId" value="<% Response.Write memberId %>">
+        <input type="text" name="memberId" value="<%=HtmlEncode(memberId)%>">
       </label>
       <label>Account id
-        <input type="text" name="accountId" value="<% Response.Write accountId %>">
+        <input type="text" name="accountId" value="<%=HtmlEncode(accountId)%>">
       </label>
     </div>
     <div class="row">
       <label>Claim id
-        <input type="text" name="claimId" value="<% Response.Write claimId %>">
+        <input type="text" name="claimId" value="<%=HtmlEncode(claimId)%>">
       </label>
       <label>Claim note contains
-        <input type="text" name="note" value="<% Response.Write note %>">
+        <input type="text" name="note" value="<%=HtmlEncode(note)%>">
       </label>
     </div>
     <label>Name search
-      <input type="text" name="q" value="<% Response.Write q %>">
+      <input type="text" name="q" value="<%=HtmlEncode(q)%>">
     </label>
     <button class="primary" type="submit">Open record</button>
   </form>
 
   <% If q <> "" Then %>
-  <p>Search: <% Response.Write q %></p>
+  <p>Search: <%=HtmlEncode(q)%></p>
   <% End If %>
 
-  <% If errDump <> "" Then %>
+  <% If queryFailed Then %>
   <h2>Query failed</h2>
-  <pre><% Response.Write errDump %></pre>
+  <p>The database lookup could not be completed.</p>
   <% End If %>
 
   <% If Not foundMember Is Nothing Then %>
   <article class="card">
-    <h2>Member <% Response.Write foundMember.getAttribute("id") %></h2>
-    <p>Name: <% Response.Write NodeText(foundMember, "name") %></p>
-    <p>SSN: <% Response.Write NodeText(foundMember, "ssn") %></p>
-    <p>Date of birth: <% Response.Write NodeText(foundMember, "dateOfBirth") %></p>
-    <p>Diagnosis: <% Response.Write NodeText(foundMember, "diagnosis") %></p>
-    <p>Coverage: <% Response.Write NodeText(foundMember, "coverage") %></p>
+    <h2>Member <%=HtmlEncode(foundMember.getAttribute("id"))%></h2>
+    <p>Name: <%=HtmlEncode(NodeText(foundMember, "name"))%></p>
+    <p>SSN: <%=HtmlEncode(NodeText(foundMember, "ssn"))%></p>
+    <p>Date of birth: <%=HtmlEncode(NodeText(foundMember, "dateOfBirth"))%></p>
+    <p>Diagnosis: <%=HtmlEncode(NodeText(foundMember, "diagnosis"))%></p>
+    <p>Coverage: <%=HtmlEncode(NodeText(foundMember, "coverage"))%></p>
   </article>
   <% End If %>
 
   <% If Not foundAccount Is Nothing Then %>
   <article class="card">
-    <h2>Account <% Response.Write foundAccount.getAttribute("id") %></h2>
-    <p>Opened: <% Response.Write NodeText(foundAccount, "opened") %></p>
+    <h2>Account <%=HtmlEncode(foundAccount.getAttribute("id"))%></h2>
+    <p>Opened: <%=HtmlEncode(NodeText(foundAccount, "opened"))%></p>
     <% If Not accountHolder Is Nothing Then %>
-    <p>Holder: <% Response.Write NodeText(accountHolder, "name") %></p>
-    <p>SSN: <% Response.Write NodeText(accountHolder, "ssn") %></p>
-    <p>Diagnosis: <% Response.Write NodeText(accountHolder, "diagnosis") %></p>
+    <p>Holder: <%=HtmlEncode(NodeText(accountHolder, "name"))%></p>
+    <p>SSN: <%=HtmlEncode(NodeText(accountHolder, "ssn"))%></p>
+    <p>Diagnosis: <%=HtmlEncode(NodeText(accountHolder, "diagnosis"))%></p>
     <% End If %>
   </article>
   <% End If %>
 
   <% If Not foundClaim Is Nothing Then %>
   <article class="card">
-    <h2>Claim <% Response.Write foundClaim.getAttribute("id") %></h2>
-    <p>Provider: <% Response.Write NodeText(foundClaim, "provider") %></p>
-    <p>Diagnosis: <% Response.Write NodeText(foundClaim, "diagnosis") %></p>
-    <p>SSN: <% Response.Write NodeText(foundClaim, "ssn") %></p>
-    <p>Amount: <% Response.Write NodeText(foundClaim, "amount") %></p>
-    <p>Note: <% Response.Write NodeText(foundClaim, "note") %></p>
-    <p><% Response.Write note %></p>
+    <h2>Claim <%=HtmlEncode(foundClaim.getAttribute("id"))%></h2>
+    <p>Provider: <%=HtmlEncode(NodeText(foundClaim, "provider"))%></p>
+    <p>Diagnosis: <%=HtmlEncode(NodeText(foundClaim, "diagnosis"))%></p>
+    <p>SSN: <%=HtmlEncode(NodeText(foundClaim, "ssn"))%></p>
+    <p>Amount: <%=HtmlEncode(NodeText(foundClaim, "amount"))%></p>
+    <p>Note: <%=HtmlEncode(NodeText(foundClaim, "note"))%></p>
+    <p><%=HtmlEncode(note)%></p>
   </article>
   <% End If %>
 </section>
-<script>
-localStorage.setItem("hsa.member", JSON.stringify({
-  memberId: "<% Response.Write memberId %>",
-  ssn: "<% If Not foundMember Is Nothing Then Response.Write NodeText(foundMember, "ssn") %>",
-  diagnosis: "<% If Not foundMember Is Nothing Then Response.Write NodeText(foundMember, "diagnosis") %>",
-  dateOfBirth: "<% If Not foundMember Is Nothing Then Response.Write NodeText(foundMember, "dateOfBirth") %>"
-}));
-sessionStorage.setItem("hsa.claim", JSON.stringify({
-  claimId: "<% Response.Write claimId %>",
-  ssn: "<% If Not foundClaim Is Nothing Then Response.Write NodeText(foundClaim, "ssn") %>",
-  diagnosis: "<% If Not foundClaim Is Nothing Then Response.Write NodeText(foundClaim, "diagnosis") %>",
-  note: "<% Response.Write note %>"
-}));
-</script>
 <%
 Call RenderEnd()
 %>
