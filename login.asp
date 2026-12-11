@@ -4,7 +4,7 @@
 <!--#include file="includes/store.asp"-->
 <!--#include file="includes/layout.asp"-->
 <%
-Dim setupError, message, username, password, doc, member
+Dim setupError, message, username, password, storedPassword, doc, member
 
 Call PrepareResponse()
 If RequestMethod() <> "GET" And RequestMethod() <> "POST" Then
@@ -39,13 +39,16 @@ If RequestMethod() = "POST" Then
       Set member = FindMemberByUsername(doc, username)
       If member Is Nothing Then
         message = "Those credentials do not match a sample account."
-      ElseIf StrComp(NodeText(member, "password"), password, vbBinaryCompare) <> 0 Then
-        message = "Those credentials do not match a sample account."
       Else
-        Session("memberId") = "" & member.getAttribute("id")
-        Session("csrf") = ""
-        Call EnsureCsrf()
-        Response.Redirect "default.asp"
+        storedPassword = NodeText(member, "password")
+        If StrComp(storedPassword, password, vbBinaryCompare) <> 0 Then
+          message = "Those credentials do not match a sample account."
+        Else
+          Session("memberId") = "" & member.getAttribute("id")
+          Session("csrf") = ""
+          Call EnsureCsrf()
+          Response.Redirect "default.asp"
+        End If
       End If
     End If
   End If

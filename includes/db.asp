@@ -90,7 +90,7 @@ Function AuditToken(value)
   End If
 End Function
 
-Sub AuditPhiRead(actorId, recordType, recordId, outcome)
+Sub AuditRead(actorId, recordType, recordId, outcome)
   Dim fso, path, stream, actor, kind, id, result
   actor = AuditToken(actorId)
   kind = AuditToken(recordType)

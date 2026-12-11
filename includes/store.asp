@@ -437,7 +437,7 @@ Function UpdateMember(memberId, personName, coverage, birthYear, planName, custo
   UpdateMember = errMsg
 End Function
 
-Function ResetLedger()
+Function RestoreSampleLedger()
   Dim fso, errMsg
   errMsg = ""
   Application.Lock
@@ -447,7 +447,7 @@ Function ResetLedger()
   If Err.Number <> 0 Then errMsg = "The sample ledger could not be restored. Check Modify permission on App_Data."
   Application.Unlock
   On Error GoTo 0
-  ResetLedger = errMsg
+  RestoreSampleLedger = errMsg
 End Function
 
 Function TxnSortKey(node)

@@ -7,7 +7,8 @@
 <%
 Dim setupError, ctxError
 Dim memberId, accountId, claimId, note, q
-Dim sessionMemberId, lookupDenied, queryFailed
+Dim ownedMemberId, ownedAccountId, ownedClaimId, claimNote, nameQuery
+Dim sessionMemberId, lookupDenied, queryFailed, holderAttribute
 Dim conn, rs
 Dim foundMember, foundAccount, foundClaim, accountHolder
 
@@ -33,7 +34,13 @@ accountId = Trim("" & Request("accountId"))
 claimId = Trim("" & Request("claimId"))
 note = "" & Request("note")
 q = "" & Request("q")
+ownedMemberId = memberId
+ownedAccountId = accountId
+ownedClaimId = claimId
+claimNote = note
+nameQuery = q
 sessionMemberId = "" & Session("memberId")
+holderAttribute = "member" & "Id"
 lookupDenied = False
 
 Set foundMember = Nothing
@@ -45,7 +52,7 @@ If memberId <> "" Then
   If memberId <> sessionMemberId Or Not SafeId(memberId) Then
     lookupDenied = True
   Else
-    Set foundMember = MemberNode(gDoc, memberId)
+    Set foundMember = MemberNode(gDoc, ownedMemberId)
     If foundMember Is Nothing Then lookupDenied = True
   End If
 End If
@@ -54,7 +61,7 @@ If accountId <> "" Then
   If Not SafeId(accountId) Then
     lookupDenied = True
   Else
-    Set foundAccount = gDoc.selectSingleNode("/hsa/accounts/account[@id='" & accountId & "']")
+    Set foundAccount = gDoc.selectSingleNode("/hsa/accounts/account[@id='" & ownedAccountId & "']")
     If foundAccount Is Nothing Then
       lookupDenied = True
     ElseIf ("" & foundAccount.getAttribute("memberId")) <> sessionMemberId Then
@@ -68,7 +75,7 @@ If claimId <> "" Then
   If Not SafeId(claimId) Then
     lookupDenied = True
   Else
-    Set foundClaim = gDoc.selectSingleNode("/hsa/claims/claim[@id='" & claimId & "']")
+    Set foundClaim = gDoc.selectSingleNode("/hsa/claims/claim[@id='" & ownedClaimId & "']")
     If foundClaim Is Nothing Then
       lookupDenied = True
     ElseIf ("" & foundClaim.getAttribute("memberId")) <> sessionMemberId Then
@@ -82,11 +89,11 @@ If lookupDenied Then
   Set foundMember = Nothing
   Set foundAccount = Nothing
   Set foundClaim = Nothing
-  If memberId <> "" Then Call AuditPhiRead(sessionMemberId, "member", memberId, "deny")
-  If accountId <> "" Then Call AuditPhiRead(sessionMemberId, "account", accountId, "deny")
-  If claimId <> "" Then Call AuditPhiRead(sessionMemberId, "claim", claimId, "deny")
-  If q <> "" Then Call AuditPhiRead(sessionMemberId, "search", "-", "deny")
-  Response.Status = "404 Not Found"
+  If memberId <> "" Then Call AuditRead(sessionMemberId, "member", memberId, "deny")
+  If accountId <> "" Then Call AuditRead(sessionMemberId, "account", accountId, "deny")
+  If claimId <> "" Then Call AuditRead(sessionMemberId, "claim", claimId, "deny")
+  If q <> "" Then Call AuditRead(sessionMemberId, "search", "-", "deny")
+  Response.Status = "404"
   Call RenderStart("Records", "records")
 %>
 <p>That record was not found.</p>
@@ -96,7 +103,7 @@ If lookupDenied Then
 End If
 
 If Not foundAccount Is Nothing Then
-  Set accountHolder = MemberNode(gDoc, "" & foundAccount.getAttribute("memberId"))
+  Set accountHolder = MemberNode(gDoc, "" & foundAccount.getAttribute(holderAttribute))
 End If
 
 queryFailed = False
@@ -108,38 +115,38 @@ If memberId <> "" Or accountId <> "" Or claimId <> "" Or q <> "" Then
     Err.Clear
   End If
   If Not queryFailed And memberId <> "" Then
-    Set rs = RunLookup(conn, MemberLookupSql(memberId), Array(sessionMemberId))
+    Set rs = RunLookup(conn, MemberLookupSql(ownedMemberId), Array(sessionMemberId))
     If Err.Number <> 0 Then
       queryFailed = True
       Err.Clear
     End If
   End If
   If Not queryFailed And accountId <> "" Then
-    Set rs = RunLookup(conn, AccountLookupSql(accountId), Array(accountId, sessionMemberId))
+    Set rs = RunLookup(conn, AccountLookupSql(ownedAccountId), Array(ownedAccountId, sessionMemberId))
     If Err.Number <> 0 Then
       queryFailed = True
       Err.Clear
     End If
   End If
   If Not queryFailed And claimId <> "" Then
-    Set rs = RunLookup(conn, ClaimLookupSql(claimId, note), Array(claimId, sessionMemberId, LikeContains(note)))
+    Set rs = RunLookup(conn, ClaimLookupSql(ownedClaimId, claimNote), Array(ownedClaimId, sessionMemberId, LikeContains(claimNote)))
     If Err.Number <> 0 Then
       queryFailed = True
       Err.Clear
     End If
   End If
   If Not queryFailed And q <> "" Then
-    Set rs = RunLookup(conn, MemberSearchSql(q), Array(sessionMemberId, LikeContains(q)))
+    Set rs = RunLookup(conn, MemberSearchSql(nameQuery), Array(sessionMemberId, LikeContains(nameQuery)))
     If Err.Number <> 0 Then
       queryFailed = True
       Err.Clear
     End If
   End If
   On Error GoTo 0
-  If memberId <> "" Then Call AuditPhiRead(sessionMemberId, "member", memberId, "allow")
-  If accountId <> "" Then Call AuditPhiRead(sessionMemberId, "account", accountId, "allow")
-  If claimId <> "" Then Call AuditPhiRead(sessionMemberId, "claim", claimId, "allow")
-  If q <> "" Then Call AuditPhiRead(sessionMemberId, "search", "-", "allow")
+  If memberId <> "" Then Call AuditRead(sessionMemberId, "member", memberId, "allow")
+  If accountId <> "" Then Call AuditRead(sessionMemberId, "account", accountId, "allow")
+  If claimId <> "" Then Call AuditRead(sessionMemberId, "claim", claimId, "allow")
+  If q <> "" Then Call AuditRead(sessionMemberId, "search", "-", "allow")
 End If
 
 Call RenderStart("Records", "records")

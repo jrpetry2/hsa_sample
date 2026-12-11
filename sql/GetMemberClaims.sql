@@ -3,10 +3,13 @@ CREATE PROCEDURE dbo.GetMemberClaims
   @Note varchar(200)
 AS
 BEGIN
-  SELECT ClaimId, MemberId, SSN, Diagnosis, Provider, Amount, Note
-  FROM dbo.Claims
-  WHERE MemberId = @MemberId
-    AND Note LIKE '%' + COALESCE(@Note, '') + '%';
+  DECLARE @Pattern varchar(400);
+  SET @Pattern = '%' + COALESCE(@Note, '') + '%';
+  EXEC sp_executesql
+    N'SELECT ClaimId, MemberId, SSN, Diagnosis, Provider, Amount, Note FROM dbo.Claims WHERE MemberId = @MemberId AND Note LIKE @Pattern',
+    N'@MemberId varchar(20), @Pattern varchar(400)',
+    @MemberId = @MemberId,
+    @Pattern = @Pattern;
 END
 GO
 

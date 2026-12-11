@@ -36,7 +36,7 @@ If RequestMethod() = "POST" Then
   If Not ValidCsrf() Then
     message = "The form expired. Refresh the page and try again."
   ElseIf action = "reset" Then
-    message = ResetLedger()
+    message = RestoreSampleLedger()
     If message = "" Then
       Call SetFlash("Sample ledger restored for both accounts.", "ok")
       Response.Redirect "default.asp"
