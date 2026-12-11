@@ -1,5 +1,5 @@
 ---
-description: OWASP and HIPAA scan rules for hsa_sample cloud automations
+description: OWASP scan rules for hsa_sample cloud automations
 alwaysApply: true
 metadata:
   environments: cloud

@@ -1,0 +1,10 @@
+---
+description: HIPAA & PHI/PII data-handling guardrails for AI-assisted remediation
+globs: ["**/*.asp", "**/*.cs", "**/*.aspx", "**/*.sql", "**/*.config"]
+---
+
+# HIPAA & PHI Security Protocol
+1. **Zero Real PHI/PII in Prompts or Tests:** Never include real member names, SSNs, claim numbers, DOBs, or production credentials in prompts, comments, or test fixtures. Use synthetic placeholders only (e.g., `MEMBER_001`).
+2. **Prevent PHI Leakage in Logs & Errors:** Never log raw request payloads, query strings, or database exceptions containing member/claim identifiers. Return generic error messages to the client.
+3. **Minimum Necessary Access (IDOR Prevention):** Every query accessing member, account, or claim tables must enforce server-side ownership (`Session("memberId")` or validated JWT claim) so users only access their own PHI.
+4. **No PHI in URLs:** Flag any pattern passing sensitive member identifiers in `GET` query strings where `POST` body or server-side session lookup should be used.
