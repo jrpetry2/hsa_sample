@@ -1,6 +1,6 @@
 ---
 description: HIPAA & PHI/PII data-handling guardrails for AI-assisted remediation
-globs: ["**/*.asp", "**/*.cs", "**/*.aspx", "**/*.sql", "**/*.config"]
+globs: ["**/*.asp", "**/*.cs", "**/*.aspx", "**/*.sql", "**/*.config", "**/*.xml", "**/*.ts", "**/*.asa"]
 ---
 
 # HIPAA & PHI Security Protocol
