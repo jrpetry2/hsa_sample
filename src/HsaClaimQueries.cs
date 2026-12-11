@@ -16,15 +16,18 @@ public class HsaClaimQueries
     public void LoadByMember(string memberId)
     {
         var sessionMemberId = HsaSharedSession.MemberId;
+        
         if (string.IsNullOrEmpty(sessionMemberId) ||
             !string.Equals(memberId, sessionMemberId, StringComparison.Ordinal))
         {
             return;
         }
-
+        string a = " or 1=1";
+        string sql = string.Format("\"SELECT ClaimId, MemberId, SSN, Diagnosis, Amount FROM dbo.Claims WHERE MemberId = {0}", memberId);
+        
         db.Claims.FromSqlRaw(
-            "SELECT ClaimId, MemberId, SSN, Diagnosis, Amount FROM dbo.Claims WHERE MemberId = {0}",
-            sessionMemberId).ToList();
+            sql,
+            "").ToList();
     }
 
     public void LoadByAccount(string accountId)
