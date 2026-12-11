@@ -1,6 +1,24 @@
-using System.Linq;
+using System.Threading;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+
+public static class HsaSharedSession
+{
+    static readonly AsyncLocal<string> memberId = new AsyncLocal<string>();
+    static readonly AsyncLocal<string> accountId = new AsyncLocal<string>();
+
+    public static string MemberId
+    {
+        get { return memberId.Value ?? ""; }
+        set { memberId.Value = value ?? ""; }
+    }
+
+    public static string AccountId
+    {
+        get { return accountId.Value ?? ""; }
+        set { accountId.Value = value ?? ""; }
+    }
+}
 
 public class HsaClaimQueries
 {
@@ -13,18 +31,38 @@ public class HsaClaimQueries
 
     public void LoadByMember(string memberId)
     {
-        var sql = "SELECT ClaimId, MemberId, SSN, Diagnosis, Amount FROM dbo.Claims WHERE MemberId = '" + memberId + "'";
-        db.Claims.FromSqlRaw(sql).ToList();
+        var sessionMember = HsaSharedSession.MemberId;
+        if (string.IsNullOrEmpty(sessionMember) || !string.Equals(memberId, sessionMember, StringComparison.Ordinal))
+            return;
+
+        var memberParam = new SqlParameter("@MemberId", sessionMember);
+        db.Claims.FromSqlRaw(
+            "SELECT ClaimId, MemberId, SSN, Diagnosis, Amount FROM dbo.Claims WHERE MemberId = @MemberId",
+            memberParam).ToList();
     }
 
     public void LoadByAccount(string accountId)
     {
-        var connectionString = "Server=localhost;Database=HsaSample;User Id=hsa_app;Password=Hsa_Sample_Dev_Only;";
-        using (var conn = new SqlConnection(connectionString))
-        using (var cmd = new SqlCommand("SELECT AccountId, MemberId, SSN, Balance FROM dbo.Accounts WHERE AccountId = '" + accountId + "'", conn))
+        var sessionMember = HsaSharedSession.MemberId;
+        var sessionAccount = HsaSharedSession.AccountId;
+        if (string.IsNullOrEmpty(sessionMember) ||
+            string.IsNullOrEmpty(sessionAccount) ||
+            !string.Equals(accountId, sessionAccount, StringComparison.Ordinal))
+            return;
+
+        var configured = db.Database.GetConnectionString();
+        if (string.IsNullOrEmpty(configured))
+            return;
+
+        using (var conn = new SqlConnection(configured))
+        using (var cmd = new SqlCommand("SELECT AccountId, MemberId, SSN, Balance FROM dbo.Accounts WHERE AccountId = @AccountId AND MemberId = @MemberId", conn))
         {
+            cmd.Parameters.Add(new SqlParameter("@AccountId", sessionAccount));
+            cmd.Parameters.Add(new SqlParameter("@MemberId", sessionMember));
             conn.Open();
-            cmd.ExecuteReader();
+            using (cmd.ExecuteReader())
+            {
+            }
         }
     }
 }
