@@ -7,7 +7,7 @@ metadata:
 
 # OWASP AppSec scan
 
-Apply this scan together with `.cursor/rules/hipaa-phi-guardrails.mdc` on every run. A suggested fix is text unless the automation prompt says to open a pull request.
+Apply this scan only. A suggested fix is text unless the automation prompt says to open a pull request.
 
 ## Scope
 
