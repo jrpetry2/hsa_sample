@@ -15,7 +15,7 @@ Review C#, Razor, Classic ASP (`.asp`, `.inc`), T-SQL (`.sql`), Angular (`.ts`, 
 
 ## Checks
 
-- **SQL injection (CWE-89):** Flag SQL built with string concatenation. Require parameters (`ADODB.Command`, `sp_executesql`, or parameterized .NET / EF Core).
+- **SQL injection (CWE-89):** Flag SQL whose text is built from untrusted input by concatenation, `string.Format`, `string.Concat`, interpolation, or `StringBuilder`, and then passed to `FromSqlRaw`, `SqlCommand`, `Execute`, or ADO. `string.Format` that fills `{0}` before the query call is still injection. Safe forms keep the SQL text fixed and pass the value separately: `FromSqlRaw` or `FromSqlInterpolated` with the value as its own argument, `SqlParameter` or `Parameters.Add`, an `ADODB.Command` parameter, or `sp_executesql` parameters.
 - **IDOR (CWE-639):** Flag member, account, or claim reads keyed only by a route or query value with no session or JWT ownership check. Unauthorized lookups return 404, not 403.
 - **XSS (CWE-79):** Flag unencoded `Response.Write`, raw Razor HTML, and Angular `DomSanitizer.bypassSecurityTrust*`. Require encoding or a strict allowlist.
 - **Secrets and PHI (CWE-798):** Flag hardcoded secrets, PHI in `localStorage` or `sessionStorage`, missing read-audit logs, and stack traces that expose sensitive data.
