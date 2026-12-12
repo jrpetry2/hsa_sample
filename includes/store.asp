@@ -236,6 +236,13 @@ Function AccountNode(doc, memberId)
   Set AccountNode = doc.selectSingleNode("/hsa/accounts/account[@memberId='" & memberId & "']")
 End Function
 
+Function ClaimForMember(doc, memberId, claimId)
+  Set ClaimForMember = Nothing
+  If doc Is Nothing Then Exit Function
+  If Not SafeId(memberId) Or Not SafeId(claimId) Then Exit Function
+  Set ClaimForMember = doc.selectSingleNode("/hsa/claims/claim[@id='" & claimId & "' and @memberId='" & memberId & "']")
+End Function
+
 Function FindMemberByUsername(doc, username)
   Dim node
   Set FindMemberByUsername = Nothing

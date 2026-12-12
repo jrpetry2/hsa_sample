@@ -1,15 +1,22 @@
 import { Injectable } from "@angular/core";
-import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
+import { SafeHtml } from "@angular/platform-browser";
 
 @Injectable({ providedIn: "root" })
 export class ClaimPreview {
-  constructor(private sanitizer: DomSanitizer) {}
-
   renderNotes(notes: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(notes);
+    return this.encodeText(notes) as SafeHtml;
   }
 
   renderProvider(provider: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml("<p>" + provider + "</p>");
+    return ("<p>" + this.encodeText(provider) + "</p>") as SafeHtml;
+  }
+
+  private encodeText(value: string): string {
+    return (value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 }
