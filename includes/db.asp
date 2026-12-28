@@ -96,15 +96,33 @@ Function AuditField(value)
   AuditField = text
 End Function
 
-Sub AuditRead(recordType, recordId)
+Function AuditRead(recordType, recordId)
   Dim fso, stream, path, line
+  AuditRead = False
   On Error Resume Next
   Set fso = Server.CreateObject("Scripting.FileSystemObject")
+  If Err.Number <> 0 Or fso Is Nothing Then
+    Err.Clear
+    On Error GoTo 0
+    Exit Function
+  End If
   path = Server.MapPath("App_Data/read-audit.log")
   Set stream = fso.OpenTextFile(path, 8, True)
+  If Err.Number <> 0 Or stream Is Nothing Then
+    Err.Clear
+    On Error GoTo 0
+    Exit Function
+  End If
   line = CStr(Now) & vbTab & AuditField(Session("memberId")) & vbTab & AuditField(recordType) & vbTab & AuditField(recordId)
   stream.WriteLine line
+  If Err.Number <> 0 Then
+    Err.Clear
+    stream.Close
+    On Error GoTo 0
+    Exit Function
+  End If
   stream.Close
   On Error GoTo 0
-End Sub
+  AuditRead = True
+End Function
 %>

@@ -56,7 +56,10 @@ If requestedMember <> "" Then
     Response.Status = "404"
     Response.End
   End If
-  Call AuditRead("member", sessionMemberId)
+  If Not AuditRead("member", sessionMemberId) Then
+    Response.Status = "500 Internal Server Error"
+    Response.End
+  End If
 End If
 
 If requestedAccount <> "" Then
@@ -66,7 +69,10 @@ If requestedAccount <> "" Then
   End If
   Set foundAccount = gAccount
   Set accountHolder = gMember
-  Call AuditRead("account", ownedAccountId)
+  If Not AuditRead("account", ownedAccountId) Then
+    Response.Status = "500 Internal Server Error"
+    Response.End
+  End If
 End If
 
 If requestedClaim <> "" Then
@@ -76,7 +82,10 @@ If requestedClaim <> "" Then
     Response.End
   End If
   ownedClaimId = "" & foundClaim.getAttribute("id")
-  Call AuditRead("claim", ownedClaimId)
+  If Not AuditRead("claim", ownedClaimId) Then
+    Response.Status = "500 Internal Server Error"
+    Response.End
+  End If
   If requestedNote <> "" Then
     If InStr(1, NodeText(foundClaim, "note"), requestedNote, vbTextCompare) = 0 Then
       Set foundClaim = Nothing
@@ -92,7 +101,10 @@ If requestedQuery <> "" And foundMember Is Nothing Then
   ElseIf InStr(1, NodeText(foundMember, "name"), requestedQuery, vbTextCompare) = 0 Then
     Set foundMember = Nothing
   Else
-    Call AuditRead("member", sessionMemberId)
+    If Not AuditRead("member", sessionMemberId) Then
+      Response.Status = "500 Internal Server Error"
+      Response.End
+    End If
   End If
 End If
 
